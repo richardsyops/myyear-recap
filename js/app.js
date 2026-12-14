@@ -1,4 +1,4 @@
-import {loadState,saveState,upsertMemory,deleteMemory,getStats,sampleMemories,normalizeState,STORAGE_KEY} from "./store.js";
+import {loadState,saveState,upsertMemory,deleteMemory,getStats,sampleMemories,normalizeState} from "./store.js";
 let state=loadState();let editingImage="";let slide=0;let cardFormat="story";let cardTheme="editorial";
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 const esc=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
