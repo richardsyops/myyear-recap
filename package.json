@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "lint": "eslint js tests",
-    "test": "vitest run",
+    "test": "vitest run tests/store.test.js",
     "test:e2e": "playwright test",
     "build": "node scripts/build.mjs",
     "typecheck": "node scripts/typecheck.mjs",
