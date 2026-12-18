@@ -1,1 +1,28 @@
-{"name":"myyear-recap","version":"2.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","preview":"vite preview","build":"tsc --noEmit && vite build","typecheck":"tsc --noEmit","test:e2e":"playwright test"},"dependencies":{"html-to-image":"^1.11.13","idb-keyval":"^6.2.1","react":"^19.1.1","react-dom":"^19.1.1"},"devDependencies":{"@playwright/test":"^1.57.0","@tailwindcss/vite":"^4.1.17","@types/node":"^22.10.0","@types/react":"^19.1.16","@types/react-dom":"^19.1.9","@vitejs/plugin-react":"^5.0.4","tailwindcss":"^4.1.17","typescript":"^5.9.3","vite":"^7.2.2","vite-plugin-pwa":"^1.2.0"}}
+{
+  "name": "myyear-recap",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "html-to-image": "^1.11.13",
+    "idb-keyval": "^6.2.1",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "tailwindcss": "^4.1.17",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2",
+    "vite-plugin-pwa": "^1.2.0"
+  }
+}

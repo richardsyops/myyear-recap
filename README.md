@@ -11,13 +11,12 @@ npm install
 npm run dev
 ```
 
-## Quality checks
+## Production build
 
 ```bash
 npx tsc --noEmit
 npm run build
-npx playwright install --with-deps chromium
-npm run test:e2e
+npm run preview
 ```
 
 ## Features
@@ -35,4 +34,4 @@ Memories and compressed photos remain in browser storage. There is no account or
 
 ## Deployment
 
-Vercel is configured with SPA rewrites and service-worker/manifest cache headers. GitHub Actions runs type checking, the production build and Playwright end-to-end tests on pushes and pull requests to `main`.
+Vercel serves the production build with SPA rewrites and service-worker/manifest cache headers. Pushes to `main` are deployed through the connected Vercel Git integration.
