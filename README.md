@@ -1,36 +1,38 @@
-# MyYear — Your year, in moments
+# MyYear
 
-A private, local-first yearbook built with vanilla HTML, CSS and JavaScript. Capture memories, build a visual timeline, move through a cinematic recap, create share cards and keep backups on your device.
+A private, offline-first yearbook for the moments, milestones and people that make a year yours. Built with React, TypeScript, Vite, Tailwind CSS, IndexedDB and Workbox.
 
 ## Run locally
 
-Requires Node.js 20+.
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm run check
-npm run test:e2e
-npm run build
-node scripts/serve.mjs dist
+npm run dev
 ```
 
-Open http://127.0.0.1:4173.
+## Quality checks
 
-## Product views
+```bash
+npx tsc --noEmit
+npm run build
+npx playwright install --with-deps chromium
+npm run test:e2e
+```
 
-- **Memories:** month-grouped timeline, category badges, quick edit, compressed photos and local-storage usage meter.
-- **Wrapped Story:** five data-driven slides, keyboard and touch navigation, swipe gestures, autoplay and animated progress.
-- **Year Bento:** dynamic highlight quote, category/month filters, empty-filter recovery and click-to-edit cards.
-- **Share Studio:** story/square layouts, three themes, personal sign-off, photo-aware Canvas PNG export and native file sharing where supported.
+## Features
 
-## Privacy and backups
+- IndexedDB persistence with one-time migration from the previous localStorage release.
+- Memory capture, client-side image compression, search, category filtering, editing and deletion.
+- Five-slide Wrapped story with keyboard navigation, tap navigation and autoplay.
+- Chronological, print-ready yearbook and downloadable Story/Square PNG share cards.
+- JSON backup and restore, sample-year preview, dark/light paper themes and install guidance.
+- Offline PWA shell with automatic service-worker updates.
 
-Memories and compressed photos stay in browser localStorage. No account, remote sync or server upload is used. Browser storage limits vary; export JSON backups regularly. Imports are validated before replacing the current yearbook.
+## Privacy
 
-## Quality and deployment
+Memories and compressed photos remain in browser storage. There is no account or remote data collection. Export JSON backups regularly; imports are validated before replacing the current yearbook.
 
-- `npm run check` runs syntax preflight, ESLint, Vitest and the production build.
-- `npm run test:e2e` runs Chromium Playwright workflows.
-- Pushes to `main` run verification and deploy `dist/` to GitHub Pages only after all checks pass.
+## Deployment
 
-Enable GitHub Pages in repository Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+Vercel is configured with SPA rewrites and service-worker/manifest cache headers. GitHub Actions runs type checking, the production build and Playwright end-to-end tests on pushes and pull requests to `main`.
