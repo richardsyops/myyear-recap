@@ -5,14 +5,57 @@ const KEY='myyear-yearbook-v4';
 
 export const initial=():YearbookState=>({yearTitle:'2026',memories:[],theme:'dark',onboardingDismissed:false,sampleMode:false});
 
+function validMemory(memory:unknown):memory is Memory{
+ if(!memory||typeof memory!=='object'||Array.isArray(memory))return false;
+ const item=memory as Record<string,unknown>;
+ if(typeof item.id!=='string'||!item.id.trim()||item.id.length>120)return false;
+ if(typeof item.title!=='string'||!item.title.trim()||item.title.length>120)return false;
+ if(!validDate(item.date)||typeof item.category!=='string'||!categories.includes(item.category as Memory['category']))return false;
+ if(typeof item.note!=='string'||item.note.length>5000)return false;
+ if(item.image!==undefined&&(typeof item.image!=='string'||item.image.length>10*1024*1024||!(item.image.startsWith('data:image/')||/^https?:\\/\\//i.test(item.image))))return false;
+ if(item.mood!==undefined&&(typeof item.mood!=='string'||item.mood.length>60))return false;
+ if(item.song!==undefined&&(typeof item.song!=='string'||item.song.length>120))return false;
+ return true;
+}
+
+function normalizeMemories(value:unknown):Memory[]{
+ if(!Array.isArray(value))return[];
+ const ids=new Set<string>();
+ return value.filter((memory):memory is Memory=>{
+  if(!validMemory(memory)||ids.has(memory.id))return false;
+  ids.add(memory.id);
+  return true;
+ }).map(memory=>({...memory}));
+}
+
+function normalizeState(value:unknown):YearbookState{
+ const base=initial();
+ if(!value||typeof value!=='object'||Array.isArray(value))return base;
+ const saved=value as Record<string,unknown>;
+ const yearTitle=typeof saved.yearTitle==='string'&&saved.yearTitle.trim()&&saved.yearTitle.length<=80?saved.yearTitle.trim():base.yearTitle;
+ return{
+  ...base,
+  yearTitle,
+  memories:normalizeMemories(saved.memories),
+  theme:saved.theme==='light'?'light':'dark',
+  onboardingDismissed:saved.onboardingDismissed===true,
+  sampleMode:saved.sampleMode===true,
+  ...(typeof saved.lastBackup==='string'&&!Number.isNaN(Date.parse(saved.lastBackup))?{lastBackup:saved.lastBackup}:{})
+ };
+}
+
 export async function loadState(){
  const saved=await get<YearbookState>(KEY);
- if(saved&&Array.isArray(saved.memories))return{...initial(),...saved};
+ if(saved&&Array.isArray(saved.memories)){
+  const normalized=normalizeState(saved);
+  await set(KEY,normalized);
+  return normalized;
+ }
  try{
   const old=localStorage.getItem('myyear-yearbook-v3');
   if(old){
    const parsed=JSON.parse(old);
-   const migrated={...initial(),...parsed,memories:Array.isArray(parsed.memories)?parsed.memories:[]};
+   const migrated=normalizeState(parsed);
    await set(KEY,migrated);
    localStorage.removeItem('myyear-yearbook-v3');
    return migrated;
@@ -23,7 +66,7 @@ export async function loadState(){
  return fresh;
 }
 
-export const saveState=(s:YearbookState)=>set(KEY,s);
+export const saveState=(s:YearbookState)=>set(KEY,normalizeState(s));
 
 export async function sampleState(){
  const s={...initial(),memories:sampleMemories.map(m=>({...m})),sampleMode:true};
@@ -44,6 +87,7 @@ function validDate(value:unknown):value is string{
 }
 
 export function parseBackup(raw:string):YearbookState{
+ if(raw.length>12*1024*1024)throw Error('This backup is too large to import.');
  let parsed:unknown;
  try{parsed=JSON.parse(raw)}catch{throw Error('This file is not valid JSON. Choose a MyYear backup file.')}
  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('This file is not a valid MyYear backup.');
@@ -53,13 +97,16 @@ export function parseBackup(raw:string):YearbookState{
  const memories:Memory[]=backup.memories.map((memory:unknown)=>{
   if(!memory||typeof memory!=='object'||Array.isArray(memory))throw Error('Backup contains an invalid memory.');
   const item=memory as Record<string,unknown>;
-  if(typeof item.id!=='string'||!item.id.trim()||ids.has(item.id))throw Error('Backup contains a missing or duplicate memory ID.');
-  if(typeof item.title!=='string'||!item.title.trim())throw Error('Every memory must have a title.');
+  if(typeof item.id!=='string'||!item.id.trim()||item.id.length>120||ids.has(item.id))throw Error('Backup contains a missing or duplicate memory ID.');
+  if(typeof item.title!=='string'||!item.title.trim()||item.title.length>120)throw Error('Every memory must have a title.');
   if(!validDate(item.date))throw Error('A memory contains an invalid date. Use YYYY-MM-DD dates.');
   if(typeof item.category!=='string'||!categories.includes(item.category as Memory['category']))throw Error('A memory contains an unsupported category.');
-  if(typeof item.note!=='string')throw Error('A memory note must be text.');
+  if(typeof item.note!=='string'||item.note.length>5000)throw Error('A memory note must be text.');
   for(const field of ['image','mood','song']){
    if(item[field]!==undefined&&typeof item[field]!=='string')throw Error('A memory contains an invalid '+field+' value.');
+  if(typeof item.image==='string'&&(item.image.length>10*1024*1024||!(item.image.startsWith('data:image/')||/^https?:\\/\\//i.test(item.image))))throw Error('A memory contains an unsupported image source.');
+  if(typeof item.mood==='string'&&item.mood.length>60)throw Error('A memory mood is too long.');
+  if(typeof item.song==='string'&&item.song.length>120)throw Error('A memory song title is too long.');
   }
   ids.add(item.id);
   return{
