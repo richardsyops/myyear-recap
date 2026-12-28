@@ -44,29 +44,51 @@ function normalizeState(value:unknown):YearbookState{
  };
 }
 
+const FALLBACK_KEY='myyear-yearbook-fallback-v1';
+
 export async function loadState(){
- const saved=await get<YearbookState>(KEY);
- if(saved&&Array.isArray(saved.memories)){
-  const normalized=normalizeState(saved);
-  await set(KEY,normalized);
-  return normalized;
- }
+ try{
+  const saved=await get<YearbookState>(KEY);
+  if(saved&&Array.isArray(saved.memories)){
+   const normalized=normalizeState(saved);
+   await saveState(normalized);
+   return normalized;
+  }
+ }catch{/* IndexedDB may be unavailable or blocked */}
+
+ try{
+  const fallback=localStorage.getItem(FALLBACK_KEY);
+  if(fallback)return normalizeState(JSON.parse(fallback));
+ }catch{/* Ignore an inaccessible or corrupted fallback */}
+
  try{
   const old=localStorage.getItem('myyear-yearbook-v3');
   if(old){
-   const parsed=JSON.parse(old);
-   const migrated=normalizeState(parsed);
-   await set(KEY,migrated);
-   localStorage.removeItem('myyear-yearbook-v3');
+   const migrated=normalizeState(JSON.parse(old));
+   await saveState(migrated);
+   try{localStorage.removeItem('myyear-yearbook-v3')}catch{/* Keep the migrated copy if cleanup is blocked */}
    return migrated;
   }
- }catch{/* corrupted legacy cache */}
+ }catch{/* Ignore an inaccessible or corrupted legacy cache */}
+
  const fresh={...initial(),memories:sampleMemories.map(m=>({...m})),sampleMode:true};
- await set(KEY,fresh);
+ await saveState(fresh);
  return fresh;
 }
 
-export const saveState=(s:YearbookState)=>set(KEY,normalizeState(s));
+export async function saveState(state:YearbookState){
+ const normalized=normalizeState(state);
+ try{
+  await set(KEY,normalized);
+  try{localStorage.removeItem(FALLBACK_KEY)}catch{/* IndexedDB is already the primary copy */}
+ }catch{
+  try{
+   localStorage.setItem(FALLBACK_KEY,JSON.stringify(normalized));
+  }catch{
+   throw new Error('Browser storage is unavailable or full. Export your data if possible, then free space and try again.');
+  }
+ }
+}
 
 export async function sampleState(){
  const s={...initial(),memories:sampleMemories.map(m=>({...m})),sampleMode:true};
