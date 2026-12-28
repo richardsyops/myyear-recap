@@ -12,7 +12,7 @@ function validMemory(memory:unknown):memory is Memory{
  if(typeof item.title!=='string'||!item.title.trim()||item.title.length>120)return false;
  if(!validDate(item.date)||typeof item.category!=='string'||!categories.includes(item.category as Memory['category']))return false;
  if(typeof item.note!=='string'||item.note.length>5000)return false;
- if(item.image!==undefined&&(typeof item.image!=='string'||item.image.length>10*1024*1024||!(item.image.startsWith('data:image/')||/^https?:\\/\\//i.test(item.image))))return false;
+ if(item.image!==undefined&&(typeof item.image!=='string'||item.image.length>10*1024*1024||!(item.image.startsWith('data:image/')||item.image.startsWith('https://')||item.image.startsWith('http://'))))return false;
  if(item.mood!==undefined&&(typeof item.mood!=='string'||item.mood.length>60))return false;
  if(item.song!==undefined&&(typeof item.song!=='string'||item.song.length>120))return false;
  return true;
