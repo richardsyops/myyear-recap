@@ -1,6 +1,6 @@
 import{get,set}from'idb-keyval';
-import type{Memory,YearbookState}from'../types';
-import{categories,sampleMemories}from'../data/sample';
+import{categories,type Memory,type YearbookState}from'../types';
+import{sampleMemories}from'../data/sample';
 const KEY='myyear-yearbook-v4';
 
 export const initial=():YearbookState=>({yearTitle:'2026',memories:[],theme:'dark',onboardingDismissed:false,sampleMode:false});
