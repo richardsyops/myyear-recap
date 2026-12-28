@@ -163,5 +163,5 @@ export function downloadBackup(s:YearbookState){
  a.href=u;
  a.download='myyear-backup.json';
  a.click();
- URL.revokeObjectURL(u);
+ window.setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
