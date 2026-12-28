@@ -104,7 +104,7 @@ export function parseBackup(raw:string):YearbookState{
   if(typeof item.note!=='string'||item.note.length>5000)throw Error('A memory note must be text.');
   for(const field of ['image','mood','song']){
    if(item[field]!==undefined&&typeof item[field]!=='string')throw Error('A memory contains an invalid '+field+' value.');
-  if(typeof item.image==='string'&&(item.image.length>10*1024*1024||!(item.image.startsWith('data:image/')||/^https?:\\/\\//i.test(item.image))))throw Error('A memory contains an unsupported image source.');
+  if(typeof item.image==='string'&&(item.image.length>10*1024*1024||!(item.image.startsWith('data:image/')||item.image.startsWith('https://')||item.image.startsWith('http://'))))throw Error('A memory contains an unsupported image source.');
   if(typeof item.mood==='string'&&item.mood.length>60)throw Error('A memory mood is too long.');
   if(typeof item.song==='string'&&item.song.length>120)throw Error('A memory song title is too long.');
   }
